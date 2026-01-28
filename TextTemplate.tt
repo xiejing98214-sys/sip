@@ -1,0 +1,796 @@
+﻿<#@ template debug="false" hostspecific="false" language="C#" #>
+
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#@ output extension=".cs" #>
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Net.Sockets;
+using System.Net;
+using System.Threading;
+using NAudio.Wave;
+using System.Drawing;
+using System.IO;
+using System.Collections.Specialized;
+using System.Data;
+using System.Collections;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace SIP
+{
+    public partial class Form1
+    {
+
+		<# string[] list = {
+        //华
+       // "2001|1|huawangceshi|123.wav|0",
+		//"2002|1|huawangceshi|123.wav|0",
+		//"2003|1|huawangceshi|123.wav|0",
+		//"2004|1|huawangceshi|123.wav|0",
+        //盂县通达
+		"2005|25|yuxiantongda|yuxiantongda.wav|0",
+		"2006|25|yuxiantongda|yuxiantongda.wav|0",
+		"2007|25|yuxiantongda|yuxiantongda.wav|0",
+		"2008|25|yuxiantongda|yuxiantongda.wav|0",
+		//宁阳
+		"2009|69|ningyang|ningyang.wav|0",
+		"2010|69|ningyang|ningyang.wav|0",
+		"2011|69|ningyang|ningyang.wav|0",
+		"2012|69|ningyang|ningyang.wav|0",
+		//中联
+		"2013|54|zhonglian|zhonglian.wav|0",
+		"2014|54|zhonglian|zhonglian.wav|0",
+		"2015|54|zhonglian|zhonglian.wav|0",
+		"2016|54|zhonglian|zhonglian.wav|0",
+		//沭阳万达
+		"2017|86|shuyangwanda|shuyangwanda.wav|0",
+		"2018|86|shuyangwanda|shuyangwanda.wav|0",
+		"2019|86|shuyangwanda|shuyangwanda.wav|0", 
+		"2020|86|shuyangwanda|shuyangwanda.wav|0",
+		//东平电召中心
+		//"2021|51|dongping|dongping.wav|0",
+		//"2022|51|dongping|dongping.wav|0",
+		//"2023|51|dongping|dongping.wav|0",
+		//"2024|51|dongping|dongping.wav|0",
+		//山东冠县
+		//"2025|31|guanxian|guanxian.wav|0",
+		//"2026|31|guanxian|guanxian.wav|0",
+		//"2027|31|guanxian|guanxian.wav|0",
+		//"2028|31|guanxian|guanxian.wav|0",
+		//定远展驰 改岩淮出租
+		"2033|29|zhanchi|zhanchi.wav|0",
+		"2034|29|zhanchi|zhanchi.wav|0",
+		"2035|29|zhanchi|zhanchi.wav|0",
+		"2036|29|zhanchi|zhanchi.wav|0",
+		//河南息县
+		//"2037|30|huaibinxinsheng|huaibinxinsheng.wav|0",
+		//"2038|30|huaibinxinsheng|huaibinxinsheng.wav|0",
+		//"2039|30|huaibinxinsheng|huaibinxinsheng.wav|0",
+		//"2040|30|huaibinxinsheng|huaibinxinsheng.wav|0",
+		//永年万达
+		"2041|85|yongnianwanda|yongnianwanda.wav|0",
+		"2042|85|yongnianwanda|yongnianwanda.wav|0",
+		"2043|85|yongnianwanda|yongnianwanda.wav|0",
+		"2044|85|yongnianwanda|yongnianwanda.wav|0",
+		//临江
+		"2073|43|beian|beian.wav|4",
+		"2074|43|beian|beian.wav|4",
+		"2075|43|beian|beian.wav|4",
+		"2076|43|beian|beian.wav|4",
+		//高阳
+		"2085|49|hw20180703|xiangrui1.wav|0",
+		"2086|49|hw20180703|xiangrui2.wav|0",
+		"2087|49|hw20180703|xiangrui3.wav|0",
+		"2088|49|hw20180703|xiangrui4.wav|0",
+		//饿了么
+		//"2101|55|c|eleme.wav|2",
+		//"2102|55|hw2101z2104|eleme.wav|2",
+		//"2103|55|hw2101z2104|eleme.wav|2",
+		//"2104|55|hw2101z2104|eleme.wav|2",
+		//临猗金鹰
+		"2109|58|hw2109z2112|jinying.wav|0",
+		"2110|58|hw2109z2112|jinying.wav|0",
+		"2111|58|hw2109z2112|jinying.wav|0",
+		"2112|58|hw2109z2112|jinying.wav|0",
+		//五大连池 中侨
+		//"2121|61|hw2121z2124|zhongqiao.wav|0",
+		//"2122|61|hw2121z2124|zhongqiao.wav|0",
+		//"2123|61|hw2121z2124|zhongqiao.wav|0",
+		//"2124|61|hw2121z2124|zhongqiao.wav|0",
+		//甘南（换过去）
+		"2145|66|gannan|gannan1.wav|1",
+		"2146|66|gannan|gannan2.wav|1",
+		"2147|66|gannan|gannan3.wav|1",
+		"2148|66|gannan|gannan4.wav|1",
+		//甘南（替换回来）
+		"2149|67|gannan|gannan2zu.wav|5",
+		"2150|67|gannan|gannan2zu2.wav|5",
+		"2151|67|gannan|gannan2zu3.wav|5",
+		"2152|67|gannan|gannan2zu4.wav|5",
+		//巨鹿县
+		"2157|72|juluxian|juluxian.wav|0",
+		"2158|72|juluxian|juluxian.wav|0",
+		"2159|72|juluxian|juluxian.wav|0",
+		"2160|72|juluxian|juluxian.wav|0",
+		//孙吴县
+		//"2161|73|sunwuxian|sunwuxian5.wav|3",
+		//"2162|73|sunwuxian|sunwuxian5.wav|3",
+		//"2163|73|sunwuxian|sunwuxian5.wav|3",
+		//"2164|73|sunwuxian|sunwuxian5.wav|3",
+		//彼岸
+		"2169|77|hw2169z2172|hw2169z2172.wav|0",
+		"2170|77|hw2169z2172|hw2169z21722.wav|0",
+		"2171|77|hw2169z2172|hw2169z21723.wav|0",
+		"2172|77|hw2169z2172|hw2169z21724.wav|0",
+
+		//"2173|73|sunwuxian|sunwuxian5.wav|3",
+		//"2174|73|sunwuxian|sunwuxian5.wav|3",
+		//"2175|73|sunwuxian|sunwuxian5.wav|3",
+		//"2176|73|sunwuxian|sunwuxian5.wav|3"
+		}; #>
+		//123.wav
+
+
+
+		
+
+
+		<# for(int i= 0; i< list.Length ; i ++){ #>
+
+
+		/// <summary>
+        /// <#=list[i].Split('|')[0]#>
+        /// </summary>
+        static UdpClient udpclient<#=list[i].Split('|')[0]#> = new UdpClient(<#=20000+i#>);
+        static IPEndPoint ipendpoint<#=list[i].Split('|')[0]#> = null;
+        static int play<#=list[i].Split('|')[0]#> = 0;
+        static List<RtpPacket> Rpk<#=list[i].Split('|')[0]#> = new List<RtpPacket>();
+		static object objlock<#=list[i].Split('|')[0]#> = new object();
+		static string isRing<#=list[i].Split('|')[0]#> = "0";//未有来电
+
+		<# }#>
+
+		<# for(int i= 0; i< list.Length ; i ++){ 
+			if(list[i].Split('|')[4]=="0"){
+		#>
+		#region <#=list[i].Split('|')[0]#>口的挂机和放音操作
+
+        /// <summary>
+        /// 接收盒子发过来的音频数据
+        /// </summary>
+        /// <param name="obj"></param>
+        public void udpRTP<#=list[i].Split('|')[0]#>()
+        {
+           try
+           {
+              udpclient<#=list[i].Split('|')[0]#>.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.SendBuffer, 1024*1024*2);
+               udpclient<#=list[i].Split('|')[0]#>.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReceiveBuffer, 1024*1024*2);
+               if (udpclient<#=list[i].Split('|')[0]#>.Client.SendBufferSize < 1024 * 512)
+                {
+                     Console.WriteLine("缓冲区设置过小，考虑修改注册表");
+                }
+                Console.WriteLine($"默认发送缓冲区: {udpclient<#=list[i].Split('|')[0]#>.Client.SendBufferSize} 字节");
+                Console.WriteLine($"默认接收缓冲区: {udpclient<#=list[i].Split('|')[0]#>.Client.ReceiveBufferSize} 字节");
+           }
+           catch (Exception ex)
+             {
+                  Console.WriteLine("设置缓冲区大小时出错: " + ex.Message);
+            }
+            while (true)
+            {
+                try
+                {
+				lock (objlock<#=list[i].Split('|')[0]#>)
+				{
+                    //Console.WriteLine("卡住等数据  " + DateTime.Now.ToString("HH:mm:ss.fff") + "   ");
+                    byte[] bytes = udpclient<#=list[i].Split('|')[0]#>.Receive(ref ipendpoint<#=list[i].Split('|')[0]#>);//停在这里等数据
+
+                    //程序接收到IP盒子发来的语音信息，开始执行放音工作
+                    if (play<#=list[i].Split('|')[0]#> == 0)
+                    {
+						play<#=list[i].Split('|')[0]#>++;
+                        Thread t<#=list[i].Split('|')[0]#> = new Thread(PlayWav<#=list[i].Split('|')[0]#>);
+                        t<#=list[i].Split('|')[0]#>.IsBackground = true;
+                        t<#=list[i].Split('|')[0]#>.Start();
+                    }
+
+                    //将收到的音频数据存入集合中
+                    Parse("<#=list[i].Split('|')[0]#>", bytes);
+
+                    FXO o = list.First(a => a.LoginName == "<#=list[i].Split('|')[0]#>");
+                    //Console.WriteLine("<#=list[i].Split('|')[0]#>：接收Rpk包  " + DateTime.Now.ToString("HH:mm:ss.fff") + "   " + Rpk<#=list[i].Split('|')[0]#>.Count);
+                    //超过10秒  主动发送挂机  8000hz 20毫秒一个160字节包  所以1秒就是50个Rpk包
+                    //play<#=list[i].Split('|')[0]#> 是<#=list[i].Split('|')[0]#>这个口放音使用的音频文件的Rpk包长度
+                    if (Rpk<#=list[i].Split('|')[0]#>.Count > (play<#=list[i].Split('|')[0]#> + 500))
+                    {
+                        Console.WriteLine("<#=list[i].Split('|')[0]#>：10秒Rpk包  " + DateTime.Now);
+                        string strbye = "BYE sip:" + o.TEL + "@" + Serveripp + " SIP/2.0\r\n" +
+                        "Via: SIP/2.0/UDP " + Serveripp + ";received=" + o.IP + ";" + o.branch + ";rport=" + o.sipPort
+
++ "\r\n" +
+                        "From: <sip:8001@" + Serveripp + ">;tag=" + o.TAG + "\r\n" +
+                        "To: <sip:" + o.TEL + "@" + Serveripp + ">;" + o.byeTag + "\r\n" +
+                        "Contact: <sip:8001@" + Serveripp + ";transport=udp>\r\n" +
+                        o.CallID + "\r\n" +
+                        "CSeq: 272301 BYE\r\n" +
+                        "User-Agent: CPhoneC.Com OSIP 2.2\r\n" +
+                        "Allow: INVITE,ACK,CANCEL,BYE,NOTIFY,REFER,MESSAGE,INFO,PRACK\r\n" +
+                        "Max-Forwards: 70\r\n" +
+                        "Content-Length: 0";
+
+
+
+                        byte[] bye = System.Text.Encoding.UTF8.GetBytes(strbye);
+                        IPEndPoint ip = new IPEndPoint(IPAddress.Parse(o.IP), o.sipPort);
+                        udpclient.Send(bye, bye.Length, ip);
+
+                        #region 接收序列生成录音文件
+
+                        Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(play<#=list[i].Split('|')[0]#> + 50).ToList();
+
+                        SaveFile("<#=list[i].Split('|')[0]#>", o.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>);
+
+                        //清除接收的音频数据
+                        Rpk<#=list[i].Split('|')[0]#>.Clear();
+
+                        Console.WriteLine("<#=list[i].Split('|')[0]#>：10秒已到，主动挂机  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+
+                        #endregion
+                    }
+					}
+                }
+                catch (Exception e)
+                {
+                }
+
+
+            }
+        }
+
+        /// <summary>
+        ///  <#=list[i].Split('|')[0]#>口播放语音
+        /// </summary>
+        /// <param name="ipp"></param>
+        public void PlayWav<#=list[i].Split('|')[0]#>()
+        {
+            //<#=list[i].Split('|')[0]#>开始播放
+            play<#=list[i].Split('|')[0]#>++;
+
+            //设置单声道 8000Hz
+            WaveFormat wf = WaveFormat.CreateALawFormat(8000, 1);
+            //读取要播放的音频文件
+            WaveFileReader Reader = new WaveFileReader("<#=list[i].Split('|')[3]#>");
+
+            byte[] b = new byte[Reader.Length];
+
+            //当前页码，每页160个字节
+            int i = 0;
+
+            //总共页数
+            int p = b.Count() % 160 == 0 ? b.Count() / 160 : (b.Count() / 160) + 1;
+            //当前音频文件的长度传给静态变量
+            play<#=list[i].Split('|')[0]#> = p;
+            //读取音频文件的字节
+            Reader.Read(b, 0, b.Count());
+
+            Console.WriteLine("<#=list[i].Split('|')[0]#>开始放音  " + DateTime.Now+"p:"+p);
+            // 设置Socket发送缓冲区大小
+          
+            while (i < p)
+            {
+                byte[] msg = b.Skip(i * 160).Take(160).ToArray();
+                SendRtpPacket srp = new SendRtpPacket(8, i + 1, 360000 + (i * 160), msg, msg.Length);
+                try
+                 {
+                         //udpclient<#=list[i].Split('|')[0]#>.Connect(ipendpoint<#=list[i].Split('|')[0]#>);
+                         udpclient<#=list[i].Split('|')[0]#>.Send(srp.ToArray(), srp.ToArray().Length, ipendpoint<#=list[i].Split('|')[0]#>);
+
+                        
+                }catch (SocketException sex)
+                {
+                     // 如果是缓冲区满的错误，等待一段时间再重试
+                     if (sex.SocketErrorCode == SocketError.NoBufferSpaceAvailable)
+                     {
+                          Console.WriteLine($"<#=list[i].Split('|')[0]#>口缓冲区已满，等待后重试 ");
+                         // new LogDAL().AddLog("<#=list[i].Split('|')[0]#>口缓冲区已满，等待后重试 ", "错误日志");
+                          Thread.Sleep(100); // 等待时间逐渐增加
+                     }
+                     else
+                     {
+                          // 其他Socket错误，直接跳出重试循环
+                          Console.WriteLine($"<#=list[i].Split('|')[0]#>口Socket错误: {sex.SocketErrorCode}，跳过包 {i}");
+                          //new LogDAL().AddLog($"<#=list[i].Split('|')[0]#>口Socket错误 : {sex.SocketErrorCode}，跳过包 {i}","错误日志");
+                          break;
+                      }
+                 }
+                 catch (Exception ex)
+                {
+                     Console.WriteLine($"<#=list[i].Split('|')[0]#>口发送异常: {ex.Message}，跳过包 {i}");
+                     //new LogDAL().AddLog($"<#=list[i].Split('|')[0]#>口发送异常 : {ex.Message}，跳过包 {i}", "错误日志");
+                    break;
+                 }
+                  Thread.Sleep(19);
+                         i++;
+            }
+             Console.WriteLine("<#=list[i].Split('|')[0]#>放音完成 " + DateTime.Now+"i:"+i);
+
+        }
+
+        #endregion
+
+		<#} }#>
+
+
+
+
+
+        /// <summary>
+        /// UDP接收音频流转换成RTP格式
+        /// </summary>
+        /// <param name="LoginName"></param>
+        /// <param name="Data"></param>
+        private void Parse(string LoginName, byte[] Data)
+        {
+            using (Stream stream = new MemoryStream(Data))
+            {
+
+                var flags = stream.ReadByte();
+
+                byte Version = (byte)(flags >> 6);
+                bool Padding = Convert.ToBoolean((flags >> 5) & 0x1);
+                bool Extension = Convert.ToBoolean((flags >> 4) & 0x1);
+                byte NumberOfCCs = (byte)(flags & 0x1111);
+
+                //Assert.That(Version == 2, () => new InvalidDataException("RTP Packet version must be 2."));
+                //Assert.That(Extension == false, () => new InvalidDataException("RTP Header extensions are not supported"));
+
+                flags = stream.ReadByte();
+
+                bool Marker = Convert.ToBoolean((flags >> 7) & 0x1);
+                byte PayloadType = (byte)(flags & 0x7F);
+
+
+                ushort SequenceNumber = (ushort)((ReadUInt16(stream) + 36000) % (ushort.MaxValue + 1));
+                uint Timestamp = ReadUInt32(stream);
+                uint SyncSourceId = ReadUInt32(stream);
+
+                List<uint> _contributingSourceIds = new List<uint>();
+                for (var i = 0; i < NumberOfCCs; i++)
+                    _contributingSourceIds.Add(ReadUInt32(stream));
+
+                int PayloadStartPosition = (int)stream.Position;
+                int PayloadLength = (int)(Data.Count() - stream.Position);
+
+                //list.First(a => a.LoginName == LoginName).Rpk.Add(new RtpPacket { _contributingSourceIds = _contributingSourceIds, Extension = Extension, Marker = Marker, NumberOfCCs = NumberOfCCs, Padding = Padding, PayloadLength = PayloadLength, PayloadStartPosition = PayloadStartPosition, PayloadType = PayloadType, SequenceNumber = SequenceNumber, SyncSourceId = SyncSourceId, Timestamp = Timestamp, Version = Version, data = Data });
+                switch (LoginName)
+                {
+					<# for(int i= 0; i< list.Length ; i ++){ #>
+                    case "<#=list[i].Split('|')[0]#>":
+                        Rpk<#=list[i].Split('|')[0]#>.Add(new RtpPacket { _contributingSourceIds = _contributingSourceIds, Extension = Extension, Marker = Marker, NumberOfCCs = NumberOfCCs, Padding = Padding, PayloadLength = PayloadLength, PayloadStartPosition = PayloadStartPosition, PayloadType = PayloadType, SequenceNumber = SequenceNumber, SyncSourceId = SyncSourceId, Timestamp = Timestamp, Version = Version, data = Data });
+                        break;
+					<# }#>
+                    
+                }
+
+
+            }
+        }
+
+		public Form1()
+        {
+
+            Task task = new Task(() =>
+            {
+                timer1_Tick(null,null);
+            });
+            //启动任务,并安排到当前任务队列线程中执行任务(System.Threading.Tasks.TaskScheduler)
+            task.Start();
+			
+			 Task task1 = new Task(() =>
+            {
+                timer2_Tick(null,null);
+            });
+            //启动任务,并安排到当前任务队列线程中执行任务(System.Threading.Tasks.TaskScheduler)
+            task1.Start();
+
+			<# for(int i= 0; i< list.Length ; i ++){ #>
+            list.Add(new FXO { LoginName = "<#=list[i].Split('|')[0]#>", localrtpPort = <#=20000+i#> });
+			<# }#>
+
+            Thread checkSendThread = new Thread(new ThreadStart(udp8888));
+            checkSendThread.Start();
+
+			<# for(int i= 0; i< list.Length ; i ++){ #>
+			Thread checkSendThread<#=list[i].Split('|')[0]#> = new Thread(udpRTP<#=list[i].Split('|')[0]#>);
+            checkSendThread<#=list[i].Split('|')[0]#>.Start();
+			<# }#>
+            
+        }
+
+        /// <summary>
+        /// 8888 接收SIP消息
+        /// </summary>
+        public void udp8888()
+        {
+            while (true)
+            {
+                try
+                {
+                    Object thisLock = new Object();
+                    lock (thisLock)
+                    {
+
+                        IPEndPoint ipendpoint = null;
+                        byte[] bytes = udpclient.Receive(ref ipendpoint); //停在这等待数据
+                        string str = Encoding.UTF8.GetString(bytes, 0, bytes.Length);
+
+                        //接收到注册
+                        if (str.IndexOf("REGISTER") == 0)
+                        {
+                            string[] i = str.Split("\r\n".ToCharArray());
+                            // 16行 "Contact: <sip:2005@192.168.8.130:5062>"
+                            //数据格式正确
+                            if (i.Length > 16 && i[16].IndexOf("Contact") == 0)
+                            {
+                                string num = Regex.Replace(i[16], @"[a-zA-Z<>]", "");
+
+                                string[] num1 = num.Split('@');
+                                //获取登录的帐号
+                                string loginName = Regex.Replace(num1[0], @"[:]", "").Trim();
+
+                                //Console.WriteLine( loginName + "：发送过来注册信息" + i[16] + "  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+
+
+                                //Console.WriteLine( ipendpoint + "\r\n");
+
+                                //sip ip
+                                string endip = num1[1].Split(':')[0].Trim();
+                                //sip port
+                                int endport = Int32.Parse(num1[1].Split(':')[1]);
+
+                                if (list.Select(a => a.LoginName == loginName).Count() > 0)
+                                {
+                                     // FXO f = list.First(a => a.LoginName == loginName);
+                                     FXO f = list.FirstOrDefault(a => a.LoginName == loginName);
+                                     if (f == null)
+                                     {
+                                         Console.WriteLine($"loginName={loginName}不在列表中（可能已被移除），跳过注册处理");
+                                         continue;
+                                      }
+                                    f.updateTime = DateTime.Now;
+                                    f.IP = ipendpoint.Address.ToString();
+                                    f.sipPort = ipendpoint.Port;
+                                }
+                                else
+                                {
+                                    continue;
+                                }
+
+                                string msg =
+                                    "SIP/2.0 200 OK\r\n" +
+                                    "Via: SIP/2.0/UDP " + endip + ":" + endport + ";" + i[2].Substring(i[2].IndexOf("branch=")).Split(';')[0] + ";received=" + endip + ";rport=" + endport + "\r\n"
+                                    + i[6] + "\r\n"
+                                    + i[4] + "\r\n"
+                                    + i[10] + "\r\n"
+                                    + i[8] + "\r\n"
+                                    + "Allow: ACK, BYE, CANCEL, INFO, INVITE, MESSAGE, NOTIFY, OPTIONS, REFER, REGISTER, SUBSCRIBE\r\nUser-Agent: LiuzhengSIPServer V1 build 20170401\r\n"
+                                    + i[16] + "\r\n"
+                                    + i[14] + "\r\n"
+                                    + "Content-Length: 0\r\n";
+
+
+                                //Console.WriteLine( loginName + "：服务器回复注册信息  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+                                byte[] bytes1 = Encoding.UTF8.GetBytes(msg);
+                                IPEndPoint ip = new IPEndPoint(ipendpoint.Address, ipendpoint.Port);
+                                udpclient.Send(bytes1, bytes1.Length, ip);
+                            }
+                        }
+
+                        //接收到来电
+                        else if (str.IndexOf("INVITE") == 0)
+                        {
+
+
+                            string[] i = str.Split("\r\n".ToCharArray());
+                            // 16行 "Contact: <sip:2005@192.168.8.130:5062>"
+                            //数据格式正确
+                            if (i.Length > 38 && i[6].IndexOf("From") == 0)
+                            {
+
+
+                                string num = Regex.Replace(i[6], "[a-zA-Z<>:\"]", "");
+
+                                string loginName = Regex.Replace(i[6].Split('<')[0], "[a-zA-Z<>:\"]", "").Trim();
+
+                                string Tel = Regex.Replace(i[6].Split('<')[1].Split('>')[0].Split('@')[0], "[a-zA-Z<>:\"]", "");
+                                //string[] num1 = num.Split('@');
+
+                                Console.WriteLine(loginName + "：发送过来振铃信息，来电号码" + Tel + "  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+                                new LogDAL().AddLog(loginName + "：发送过来振铃信息，来电号码:" + Tel + "\r\n", loginName);
+                                //Console.WriteLine( str);
+
+
+                                string ipaddress = list.First(a => a.LoginName == loginName).IP;
+                                int sipPort = list.First(a => a.LoginName == loginName).sipPort;
+                                int rtpPort = 0;
+                                try
+                                {
+                                    rtpPort = Int32.Parse(Regex.Replace(i[38].Substring(0, i[38].IndexOf("RTP")), "[a-zA-Z<>:\"=]", ""));
+
+                                    //TAG值
+                                    list.First(a => a.LoginName == loginName).TAG = MD5Encrypt(DateTime.Now.ToString()).Substring(0, 8);
+                                    //发送声音的端口
+                                    list.First(a => a.LoginName == loginName).rtpPort = rtpPort;
+
+                                    //callID
+                                    list.First(a => a.LoginName == loginName).CallID = i[8];
+                                    //清除上回的音频信息
+                                    //  list.First(a => a.LoginName == loginName).Rpk.Clear();
+
+                                    //来电号码
+                                    list.First(a => a.LoginName == loginName).TEL = Tel;
+
+                                    //主动挂机需要的数据
+                                    list.First(a => a.LoginName == loginName).byeTag = i[6].Split(';')[1];
+
+                                    //branch
+                                    list.First(a => a.LoginName == loginName).branch = i[2].Substring(i[2].IndexOf("branch=")).Split(';')[0];
+
+
+
+                                }
+                                catch (Exception ex)
+                                {
+                                    new LogDAL().AddLog(loginName + "：异常信息" + ":" + ex.ToString() + "\r\n", loginName + "异常信息");
+                                    continue;
+                                }
+
+                                if (string.IsNullOrEmpty(list.First(a => a.LoginName == loginName).IP))
+                                {
+                                    continue;
+                                }
+
+
+                                Console.WriteLine(loginName + "：回复信息" + ipaddress + ":" + sipPort + "  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+                                new LogDAL().AddLog(loginName + "：回复信息" + ipaddress + ":" + sipPort + "\r\n", loginName);
+                                string msg =
+                                "SIP/2.0 100 Trying\r\n" +
+                                "Via: SIP/2.0/UDP " + ipaddress + ":" + sipPort + ";" + i[2].Substring(i[2].IndexOf("branch=")).Split(';')[0] + ";received=" + ipaddress + ";rport=" + sipPort + "\r\n" +
+                                i[6] + "\r\n" +
+                                i[4] + "\r\n" +
+                                i[10] + "\r\n" +
+                                i[8] + "\r\n" +
+                                "Allow: ACK, BYE, CANCEL, INFO, INVITE, MESSAGE, NOTIFY, OPTIONS, REFER, REGISTER, SUBSCRIBE\r\n" +
+                                "Content-Length: 0\r\n";
+
+                                byte[] bytes1 = Encoding.UTF8.GetBytes(msg);
+                                IPEndPoint ip = new IPEndPoint(ipendpoint.Address, ipendpoint.Port);
+                                udpclient.Send(bytes1, bytes1.Length, ip);
+
+
+                                string time = GetTimeStamp();
+
+                                string msg1 = "SIP/2.0 200 OK\r\n" +
+                                "Via: SIP/2.0/UDP " + ipaddress + ":" + sipPort + ";" + i[2].Substring(i[2].IndexOf("branch=")).Split(';')[0] + ";received=" + ipaddress + ";rport=" + sipPort + "\r\n" +
+                                i[6] + "\r\n" +
+                                i[4] + ";tag=" + list.First(a => a.LoginName == loginName).TAG + "\r\n" +
+                                 i[10] + "\r\n" +
+                                 i[8] + "\r\n" +
+                                "Allow: ACK, BYE, CANCEL, INFO, INVITE, MESSAGE, NOTIFY, OPTIONS, REFER, REGISTER, SUBSCRIBE\r\n" +
+                                "User-Agent: LiuzhengSIPServer V1 build 20170401\r\n" +
+                                "Contact: \"8001\"<sip:8001@" + Serveripp + ">\r\n" +
+                                "Content-Type: application/sdp\r\n" +
+                                "Content-Length: 194\r\n\r\n" +
+
+                                "v=0\r\n" +
+                                "o=- " + time + " " + time + " IN IP4 " + Serverip + "\r\n" +
+                                "s=mss\r\n" +
+                                "c=IN IP4 " + Serverip + "\r\n" +
+                                "t=0 0\r\n" +
+                                "m=audio " + list.First(a => a.LoginName == loginName).localrtpPort + " RTP/AVP 8 101\r\n" +
+                                    //"a=rtpmap:18 G729/8000\r\n" +
+                                    //"a=ptime:20\r\n" +
+                                "a=rtpmap:8 PCMA/8000\r\n" +
+                                "a=ptime:20\r\n" +
+                                "a=sendrecv\r\n";
+                                //a=rtpmap:8 PCMA/8000
+                                //Console.WriteLine( msg1);
+                                byte[] bytes2 = Encoding.UTF8.GetBytes(msg1);
+                                udpclient.Send(bytes2, bytes2.Length, ip);
+
+                                //接电话之前先清除上次的费语音
+                                //   list.First(a => a.LoginName == loginName).Rpk.Clear();
+
+                                switch (loginName)
+                                {
+									<# for(int i= 0; i< list.Length ; i ++){ #>
+                                    case "<#=list[i].Split('|')[0]#>":
+                                        play<#=list[i].Split('|')[0]#> = 0;
+                                        Rpk<#=list[i].Split('|')[0]#>.Clear();
+										isRing<#=list[i].Split('|')[0]#> = Tel;
+
+                                        break;
+									<# }#>
+                                }
+                            }
+                        }
+
+                        //收到挂机消息
+                        else if (str.IndexOf("BYE") == 0)
+                        {
+
+                            string[] i = str.Split("\r\n".ToCharArray());
+
+
+                            string loginName = i[6].Split("\"".ToCharArray())[1].Split("\"".ToCharArray())[0];
+
+                            // FXO f = list.First(a => a.LoginName == loginName);
+                            FXO f = list.FirstOrDefault(a => a.LoginName == loginName);
+                            if (f == null)
+                            {
+                                Console.WriteLine($"loginName={loginName}不在列表中（可能已被移除），跳过挂机处理");
+                                continue;
+                            }
+                            string msg1 =
+                                "SIP/2.0 200 OK\r\n" +
+                                i[2] + "\r\n" +
+                                i[6] + "\r\n" +
+                                i[4] + "\r\n" +
+                                i[10] + "\r\n" +
+                                i[8] + "\r\n" +
+                                "Allow: ACK, BYE, CANCEL, INFO, INVITE, MESSAGE, NOTIFY, OPTIONS, REFER, REGISTER, SUBSCRIBE\r\n" +
+                                "User-Agent: LiuzhengSIPServer V1 build 20170401\r\n" +
+                                "Contact: \"8001\"<sip:8001@" + Serveripp + ">\r\n" +
+                                "Content-Length: 0\r\n";
+
+                            byte[] bytes1 = Encoding.UTF8.GetBytes(msg1);
+                            IPEndPoint ip = new IPEndPoint(ipendpoint.Address, ipendpoint.Port);
+                            udpclient.Send(bytes1, bytes1.Length, ip);
+
+                            Console.WriteLine( loginName + "：发送过来挂机信息  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+                            new LogDAL().AddLog(loginName + "：发送过来挂机信息" + "\r\n", loginName);
+                            Console.WriteLine( loginName + "：回复信息BYE  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n");
+                            new LogDAL().AddLog(loginName + "：回复信息BYE  " + "\r\n", loginName);
+                            #region 接收序列生成录音文件
+
+
+
+                            int SkipCount = 0;
+                            //如果没放完就挂了  那么就不记录一次来电
+                            switch (loginName)
+                            {
+
+								<# for(int i= 0; i< list.Length ; i ++){ 
+									if(list[i].Split('|')[4]=="0"){
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < play<#=list[i].Split('|')[0]#> + 50)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(SkipCount + 50).ToList();
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>);
+                                    break;
+								<# 
+								}
+								else if(list[i].Split('|')[4]=="1")
+								{
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < 200)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(180).Take(250).ToList();
+
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>, 2);
+
+                                    break;
+
+								<#
+								}
+								else if(list[i].Split('|')[4]=="2")
+								{
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < 200)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(370).Take(350).ToList();
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>);
+                                    break;
+
+								<#
+								}else if(list[i].Split('|')[4]=="3")
+								{
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < 200)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(180).Take(300).ToList();
+
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>, 2);
+
+                                    break;
+
+								<#
+								}else if(list[i].Split('|')[4]=="4")
+								{
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < 200)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(180).Take(400).ToList();
+
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>, 2);
+
+                                    break;
+
+								<#
+								}
+								else if(list[i].Split('|')[4]=="5")
+								{
+								#>
+                                case "<#=list[i].Split('|')[0]#>":
+                                    if (Rpk<#=list[i].Split('|')[0]#>.Count < 200)
+                                    {
+                                        continue;
+                                    }
+                                    SkipCount = play<#=list[i].Split('|')[0]#>;
+                                    Rpk<#=list[i].Split('|')[0]#> = Rpk<#=list[i].Split('|')[0]#>.OrderBy(a => a.Timestamp).Skip(230).Take(250).ToList();
+
+                                    SaveFile(loginName, f.TEL, "<#=list[i].Split('|')[2]#>", <#=list[i].Split('|')[1]#>, Rpk<#=list[i].Split('|')[0]#>, 2);
+
+                                    break;
+
+								<#
+								}
+
+								}#>
+
+                            }
+
+
+
+                            #endregion
+                        }
+
+
+                        else
+                        {
+                            //Console.WriteLine( str + "\r\n");
+                        }
+
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
+                }
+
+            }
+        }
+
+
+
+	}
+}
+
+
